@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+  <section class="content-shell narrow">
+    <div class="page-heading"><div><p class="eyebrow">Cash flow</p><h1>{{ page_title }}</h1><p class="muted">Values are stored precisely in the selected currency.</p></div></div>
+    <form class="panel form-panel" method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="field">{{ form.title.label }}{{ form.title(placeholder='e.g. Monthly salary') }}{% for error in form.title.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+      <div class="form-row"><div class="field">{{ form.amount.label }}{{ form.amount(inputmode='decimal', placeholder='0.00') }}{% for error in form.amount.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div><div class="field">{{ form.currency.label }}{{ form.currency() }}</div></div>
+      <div class="form-row"><div class="field">{{ form.type.label }}{{ form.type() }}{% for error in form.type.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div><div class="field">{{ form.category_id.label }}{{ form.category_id() }}{% for error in form.category_id.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div></div>
+      <div class="field">{{ form.transaction_date.label }}{{ form.transaction_date() }}{% for error in form.transaction_date.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+      <div class="field">{{ form.description.label }}{{ form.description(rows=4, placeholder='Optional note') }}{% for error in form.description.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+      <div class="form-actions"><a class="button button-secondary" href="{{ url_for('transactions.index') }}">Cancel</a>{{ form.submit(class_='button button-primary') }}</div>
+    </form>
+  </section>
+{% endblock %}

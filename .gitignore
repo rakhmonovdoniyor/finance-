@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.env
+instance/*.db
+.venv/
+venv/
+*.rar

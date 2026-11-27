@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ app_name }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      {% if current_user.is_authenticated %}
+        <header class="app-header">
+          <a class="brand" href="{{ url_for('dashboard.index') }}">Fin<span>ly</span></a>
+          <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+          <nav id="primary-nav" aria-label="Primary navigation">
+            <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+            <a href="{{ url_for('transactions.index') }}">Transactions</a>
+            <a href="{{ url_for('categories.index') }}">Categories</a>
+            <a href="{{ url_for('budgets.index') }}">Budgets</a>
+            <a href="{{ url_for('reports.analytics') }}">Analytics</a>
+            <a href="{{ url_for('settings.index') }}">Settings</a>
+          </nav>
+          <button id="theme-toggle" class="text-button theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+          <form action="{{ url_for('auth.logout') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="text-button" type="submit">Sign out</button>
+          </form>
+        </header>
+      {% endif %}
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack" aria-live="polite">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}" role="alert">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

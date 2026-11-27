@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Analytics · {{ app_name }}{% endblock %}
+{% block content %}
+<section class="content-shell">
+  <div class="page-heading"><div><p class="eyebrow">Insights</p><h1>Analytics</h1><p class="muted">A custom-range analysis in {{ currency }} only.</p></div></div>
+  <form class="panel filters analytics-filter" method="get">
+    <select name="currency">{% for code in currencies %}<option value="{{ code }}" {% if code == currency %}selected{% endif %}>{{ code }}</option>{% endfor %}</select>
+    <input type="date" name="date_from" value="{{ start.isoformat() }}" aria-label="Start date">
+    <input type="date" name="date_to" value="{{ end.isoformat() }}" aria-label="End date">
+    <button class="button button-secondary">Analyze</button>
+    <a class="button button-primary" href="{{ url_for('reports.export_summary', currency=currency, date_from=start.isoformat(), date_to=end.isoformat()) }}">Export summary CSV</a>
+  </form>
+  <div class="summary-grid">
+    <article class="summary-card income"><span>Income</span><strong>{{ summary.income|money(currency) }}</strong><small>{{ start.isoformat() }} to {{ end.isoformat() }}</small></article>
+    <article class="summary-card expense"><span>Expenses</span><strong>{{ summary.expenses|money(currency) }}</strong><small>{{ summary.transactions|length }} transactions</small></article>
+    <article class="summary-card"><span>Savings</span><strong>{{ summary.savings|money(currency) }}</strong><small>Income minus expenses</small></article>
+  </div>
+  <div class="dashboard-grid">
+    <section class="panel chart-panel"><div class="panel-heading"><div><h2>Six-month trend</h2><p>Income, expenses, and savings in {{ currency }}</p></div></div><canvas id="analytics-trend-chart" data-url="{{ url_for('dashboard.monthly_overview_api', currency=currency) }}" aria-label="Six-month financial trend" role="img"></canvas></section>
+    <section class="panel"><div class="panel-heading"><div><h2>Expense categories</h2><p>Selected date range</p></div></div>
+      {% if summary.categories %}<div class="analysis-list">{% for category in summary.categories %}<div><span><i class="color-dot" style="background: {{ category.color }}"></i>{{ category.name }}</span><strong>{{ category.amount|money(currency) }}</strong></div>{% endfor %}</div>{% else %}<p class="empty-state">No expenses in this range.</p>{% endif %}
+    </section>
+    <section class="panel"><div class="panel-heading"><div><h2>Export transactions</h2><p>Download data for this same period.</p></div></div><a class="button button-secondary" href="{{ url_for('reports.export_transactions', currency=currency, date_from=start.isoformat(), date_to=end.isoformat()) }}">Export transactions CSV</a></section>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/analytics.js') }}" defer></script>
+{% endblock %}

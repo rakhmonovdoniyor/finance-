@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Create account · {{ app_name }}{% endblock %}
+
+{% block content %}
+  <section class="auth-layout" aria-labelledby="register-heading">
+    <div class="auth-card">
+      <a class="brand" href="{{ url_for('auth.register') }}">Fin<span>ly</span></a>
+      <p class="eyebrow">Personal finance, clarified</p>
+      <h1 id="register-heading">Create your account</h1>
+      <p class="muted">Start tracking your income, expenses, and budgets in one place.</p>
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="field">
+          {{ form.username.label }}
+          {{ form.username(autocomplete='username', placeholder='yourname') }}
+          {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="field">
+          {{ form.email.label }}
+          {{ form.email(autocomplete='email', placeholder='you@example.com') }}
+          {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="field">
+          {{ form.password.label }}
+          {{ form.password(autocomplete='new-password', placeholder='At least 8 characters') }}
+          {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="field">
+          {{ form.confirm_password.label }}
+          {{ form.confirm_password(autocomplete='new-password', placeholder='Repeat your password') }}
+          {% for error in form.confirm_password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+        {{ form.submit(class_='button button-primary button-full') }}
+      </form>
+      <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+    </div>
+  </section>
+{% endblock %}

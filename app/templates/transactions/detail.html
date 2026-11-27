@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}{{ transaction.title }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+  <section class="content-shell narrow">
+    <div class="page-heading"><div><p class="eyebrow">{{ transaction.type|title }}</p><h1>{{ transaction.title }}</h1><p class="muted">{{ transaction.transaction_date.strftime('%B %d, %Y') }} · {{ transaction.category.name }}</p></div><strong class="detail-amount {{ transaction.type }}">{{ '+' if transaction.type == 'income' else '−' }}{{ transaction.amount|money(transaction.currency) }}</strong></div>
+    <article class="panel detail-card"><h2>Description</h2><p>{{ transaction.description or 'No description provided.' }}</p></article>
+    <div class="form-actions"><a class="button button-secondary" href="{{ url_for('transactions.index') }}">Back</a><a class="button button-primary" href="{{ url_for('transactions.edit', transaction_id=transaction.id) }}">Edit</a><form action="{{ url_for('transactions.delete', transaction_id=transaction.id) }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-danger" type="submit" data-confirm="Delete this transaction?">Delete</button></form></div>
+  </section>
+{% endblock %}

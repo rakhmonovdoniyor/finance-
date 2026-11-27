@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · {{ app_name }}{% endblock %}
+{% block content %}
+<section class="auth-layout"><div class="auth-card error-card"><p class="eyebrow">Error {{ status_code }}</p><h1>{{ title }}</h1><p class="muted">{{ message }}</p><a class="button button-primary" href="{{ url_for('dashboard.index') if current_user.is_authenticated else url_for('auth.login') }}">Go back safely</a></div></section>
+{% endblock %}

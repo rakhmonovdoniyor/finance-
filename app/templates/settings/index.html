@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Settings · {{ app_name }}{% endblock %}
+{% block content %}
+<section class="content-shell narrow">
+  <div class="page-heading"><div><p class="eyebrow">Account</p><h1>Settings</h1><p class="muted">Manage your display preference and account security.</p></div></div>
+  <form class="panel form-panel settings-panel" method="post" action="{{ url_for('settings.update_currency') }}">{{ currency_form.hidden_tag() }}<h2>Preferred currency</h2><p class="muted">Used as the default for new transactions and dashboard display.</p><div class="field">{{ currency_form.preferred_currency.label }}{{ currency_form.preferred_currency() }}</div>{{ currency_form.submit(class_='button button-primary') }}</form>
+  <form class="panel form-panel settings-panel" method="post" action="{{ url_for('settings.update_password') }}" novalidate>{{ password_form.hidden_tag() }}<h2>Change password</h2><div class="field">{{ password_form.current_password.label }}{{ password_form.current_password(autocomplete='current-password') }}</div><div class="field">{{ password_form.new_password.label }}{{ password_form.new_password(autocomplete='new-password') }}</div><div class="field">{{ password_form.confirm_password.label }}{{ password_form.confirm_password(autocomplete='new-password') }}</div>{{ password_form.submit(class_='button button-primary') }}</form>
+  <form class="panel form-panel settings-panel danger-panel" method="post" action="{{ url_for('settings.delete_account') }}" novalidate>{{ delete_form.hidden_tag() }}<h2>Delete account</h2><p class="muted">This permanently removes your transactions, custom categories, budgets, and account.</p><div class="field">{{ delete_form.current_password.label }}{{ delete_form.current_password(autocomplete='current-password') }}</div><button class="button button-danger" type="submit" data-confirm="Permanently delete your account and all data?">Delete account</button></form>
+</section>
+{% endblock %}

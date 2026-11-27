@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Budgets · {{ app_name }}{% endblock %}
+{% block content %}
+<section class="content-shell">
+  <div class="page-heading"><div><p class="eyebrow">Plan ahead</p><h1>Budgets</h1><p class="muted">Usage is calculated from your expense transactions in {{ currency }}.</p></div></div>
+  <form class="panel filters budget-filter" method="get">
+    <select name="currency">{% for code in currencies %}<option value="{{ code }}" {% if code == currency %}selected{% endif %}>{{ code }}</option>{% endfor %}</select>
+    <input name="month" type="number" min="1" max="12" value="{{ month }}" aria-label="Month">
+    <input name="year" type="number" min="2000" max="9999" value="{{ year }}" aria-label="Year">
+    <button class="button button-secondary">View period</button>
+  </form>
+  <div class="dashboard-grid">
+    <form class="panel form-panel" method="post" novalidate>
+      {{ form.hidden_tag() }}<h2>Set a budget</h2>
+      <div class="field">{{ form.amount.label }}{{ form.amount(inputmode='decimal', placeholder='0.00') }}{% for error in form.amount.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+      <div class="form-row"><div class="field">{{ form.currency.label }}{{ form.currency() }}</div><div class="field">{{ form.category_id.label }}{{ form.category_id() }}</div></div>
+      <div class="form-row"><div class="field">{{ form.month.label }}{{ form.month() }}</div><div class="field">{{ form.year.label }}{{ form.year() }}</div></div>
+      {{ form.submit(class_='button button-primary') }}
+    </form>
+    <section class="panel"><h2>Period status</h2><p class="muted">A category budget measures only expenses in that category. An overall budget includes all expenses.</p><p class="muted">Saving the same period and category updates the existing budget.</p></section>
+  </div>
+  <section class="panel budget-list">
+    <div class="panel-heading"><div><h2>{{ month }}/{{ year }} budgets</h2><p>{{ currency }}</p></div></div>
+    {% if usages %}
+      {% for usage in usages %}
+        <article class="budget-item {{ usage.state }}">
+          <div class="budget-title"><div><strong>{{ usage.budget.category.name if usage.budget.category else 'Overall monthly budget' }}</strong><small>Spent {{ usage.spent|money(currency) }} of {{ usage.budget.amount|money(currency) }}</small></div><strong>{{ usage.percentage|int }}%</strong></div>
+          <div class="progress-track"><span style="width: {{ [usage.percentage|int, 100]|min }}%"></span></div>
+          <div class="budget-meta"><span>{{ usage.remaining|money(currency) }} remaining</span><form method="post" action="{{ url_for('budgets.delete', budget_id=usage.budget.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger-link" type="submit" data-confirm="Delete this budget?">Delete</button></form></div>
+        </article>
+      {% endfor %}
+    {% else %}<p class="empty-state">No budgets set for this period.</p>{% endif %}
+  </section>
+</section>
+{% endblock %}

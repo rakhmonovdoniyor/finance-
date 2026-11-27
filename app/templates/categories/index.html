@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Categories · {{ app_name }}{% endblock %}
+
+{% block content %}
+  <section class="content-shell">
+    <div class="page-heading">
+      <div>
+        <p class="eyebrow">Organize your money</p>
+        <h1>Categories</h1>
+        <p class="muted">System categories are shared and read-only. Create custom categories for your own workflow.</p>
+      </div>
+      <a class="button button-primary" href="{{ url_for('categories.create') }}">Add category</a>
+    </div>
+
+    <div class="card-grid two-columns">
+      <section class="panel">
+        <h2>Your categories</h2>
+        {% if custom_categories %}
+          <div class="category-list">
+            {% for category in custom_categories %}
+              <article class="category-row">
+                <span class="color-dot" style="background: {{ category.color }}" aria-hidden="true"></span>
+                <div><strong>{{ category.name }}</strong><small>{{ category.type|title }} · {{ category.icon }}</small></div>
+                <div class="row-actions">
+                  <a href="{{ url_for('categories.edit', category_id=category.id) }}">Edit</a>
+                  <form action="{{ url_for('categories.delete', category_id=category.id) }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="danger-link" type="submit" data-confirm="Delete this category?">Delete</button>
+                  </form>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="empty-state">No custom categories yet.</p>
+        {% endif %}
+      </section>
+      <section class="panel">
+        <h2>System categories</h2>
+        <div class="category-list">
+          {% for category in system_categories %}
+            <article class="category-row">
+              <span class="color-dot" style="background: {{ category.color }}" aria-hidden="true"></span>
+              <div><strong>{{ category.name }}</strong><small>{{ category.type|title }} · {{ category.icon }}</small></div>
+              <span class="badge">Built in</span>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  </section>
+{% endblock %}

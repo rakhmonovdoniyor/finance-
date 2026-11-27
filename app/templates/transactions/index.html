@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Transactions · {{ app_name }}{% endblock %}
+
+{% block content %}
+  <section class="content-shell">
+    <div class="page-heading">
+      <div><p class="eyebrow">Cash flow</p><h1>Transactions</h1><p class="muted">Search, filter, and review every money movement.</p></div>
+      <a class="button button-primary" href="{{ url_for('transactions.create') }}">Add transaction</a>
+    </div>
+    <form class="panel filters" method="get">
+      <input name="q" value="{{ selected.q }}" placeholder="Search title or description" aria-label="Search transactions">
+      <select name="type"><option value="">All types</option><option value="income" {% if selected.type == 'income' %}selected{% endif %}>Income</option><option value="expense" {% if selected.type == 'expense' %}selected{% endif %}>Expense</option></select>
+      <select name="category"><option value="">All categories</option>{% for category in categories %}<option value="{{ category.id }}" {% if selected.category == category.id %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select>
+      <select name="currency"><option value="">All currencies</option>{% for code in currencies %}<option value="{{ code }}" {% if selected.currency == code %}selected{% endif %}>{{ code }}</option>{% endfor %}</select>
+      <input name="date_from" type="date" value="{{ request.args.get('date_from', '') }}" aria-label="From date">
+      <input name="date_to" type="date" value="{{ request.args.get('date_to', '') }}" aria-label="To date">
+      <select name="sort"><option value="newest" {% if selected.sort != 'oldest' %}selected{% endif %}>Newest first</option><option value="oldest" {% if selected.sort == 'oldest' %}selected{% endif %}>Oldest first</option></select>
+      <button class="button button-secondary" type="submit">Apply</button>
+    </form>
+    <section class="panel table-panel">
+      {% if transactions.items %}
+        <div class="transaction-table" role="table">
+          <div class="table-row table-head" role="row"><span>Transaction</span><span>Category</span><span>Date</span><span>Amount</span><span></span></div>
+          {% for transaction in transactions.items %}
+            <article class="table-row" role="row">
+              <div><strong>{{ transaction.title }}</strong>{% if transaction.description %}<small>{{ transaction.description }}</small>{% endif %}</div>
+              <span><i class="color-dot" style="background: {{ transaction.category.color }}"></i>{{ transaction.category.name }}</span>
+              <span>{{ transaction.transaction_date.strftime('%b %d, %Y') }}</span>
+              <strong class="amount {{ transaction.type }}">{{ '+' if transaction.type == 'income' else '−' }}{{ transaction.amount|money(transaction.currency) }}</strong>
+              <a href="{{ url_for('transactions.detail', transaction_id=transaction.id) }}">View</a>
+            </article>
+          {% endfor %}
+        </div>
+        {% if transactions.pages > 1 %}
+          <nav class="pagination" aria-label="Pagination">
+            {% if transactions.has_prev %}<a href="{{ url_for('transactions.index', page=transactions.prev_num, **selected) }}">Previous</a>{% endif %}
+            <span>Page {{ transactions.page }} of {{ transactions.pages }}</span>
+            {% if transactions.has_next %}<a href="{{ url_for('transactions.index', page=transactions.next_num, **selected) }}">Next</a>{% endif %}
+          </nav>
+        {% endif %}
+      {% else %}
+        <p class="empty-state">No transactions match these filters. <a href="{{ url_for('transactions.create') }}">Add your first transaction.</a></p>
+      {% endif %}
+    </section>
+  </section>
+{% endblock %}
